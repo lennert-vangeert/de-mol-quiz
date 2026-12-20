@@ -32,7 +32,7 @@
     "@vercel/speed-insights": "^1.2.0",
     "dayjs": "^1.11.13",
     "firebase": "^13.5.1",
-    "firebase-admin": "^14.7.0",
+    "firebase-admin": "^13.10.0",
     "gsap": "^3.12.7",
     "i18next": "^24.2.2",
     "i18next-browser-languagedetector": "^8.0.4",
