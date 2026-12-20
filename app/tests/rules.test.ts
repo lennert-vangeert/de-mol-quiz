@@ -8,6 +8,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -179,6 +180,11 @@ describe("admin", () => {
         isClosed: true,
       })
     );
+  });
+
+  it("can delete a score, players cannot", async () => {
+    await assertFails(deleteDoc(doc(player(), "scores/1_p2")));
+    await assertSucceeds(deleteDoc(doc(admin(), "scores/1_p2")));
   });
 
   it("can apply the mole bonus only once", async () => {

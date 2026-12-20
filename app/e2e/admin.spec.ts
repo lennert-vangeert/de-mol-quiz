@@ -25,8 +25,12 @@ test("contestants can be added, renamed and deleted", async ({ page }) => {
   await expect(row).toBeVisible();
 
   await row.getByRole("button", { name: "Bewerken" }).click();
-  await page.getByRole("cell").getByRole("textbox").fill("Zora");
-  await page.getByRole("cell").getByRole("button", { name: "Opslaan" }).click();
+  // While editing, the row has no name text left to match on.
+  const editing = page
+    .getByRole("row")
+    .filter({ has: page.getByRole("button", { name: "Annuleren" }) });
+  await editing.getByRole("textbox").fill("Zora");
+  await editing.getByRole("button", { name: "Opslaan" }).click();
   const renamed = page.getByRole("row", { name: /Zora/ });
   await expect(renamed).toBeVisible();
 
@@ -100,6 +104,40 @@ test("config changes are saved", async ({ page }) => {
   await expect
     .poll(async () => (await db.doc("config/current").get()).data())
     .toEqual({ week: 4, season: 1, showWinner: true, isClosed: false });
+});
+
+test("any user's score can be set, edited and deleted", async ({ page }) => {
+  await openAdmin(page);
+  const stored = async (uid: string) =>
+    (await db.doc(`scores/1_${uid}`).get()).data()?.score;
+  const row = page.getByRole("row", { name: /Grace Hopper.*Opslaan/ });
+  const input = page.getByLabel("Score van Grace Hopper", { exact: true });
+  const save = row.getByRole("button", { name: "Opslaan" });
+
+  await expect(save).toBeDisabled();
+  for (const score of [7, 3]) {
+    await input.fill(String(score));
+    await save.click();
+    await expect.poll(() => stored("user-grace")).toBe(score);
+    await expect(save).toBeDisabled();
+  }
+
+  await page.getByLabel("Score van Grace Hopper verwijderen").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Verwijderen" })
+    .click();
+  await expect(input).toHaveValue("");
+  expect(await stored("user-grace")).toBeUndefined();
+
+  // Admins are listed too.
+  const own = page.getByLabel("Score van Admin", { exact: true });
+  await own.fill("2");
+  await page
+    .getByRole("row", { name: /Admin.*Opslaan/ })
+    .getByRole("button", { name: "Opslaan" })
+    .click();
+  await expect.poll(() => stored("admin")).toBe(2);
 });
 
 test("the mole bonus is previewed and applied once", async ({

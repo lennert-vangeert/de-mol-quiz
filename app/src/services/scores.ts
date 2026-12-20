@@ -1,5 +1,18 @@
-import { getDocs, limit, orderBy, query, where } from "firebase/firestore";
-import { scores, type ScoreEntry } from "@data/scores";
+import {
+  deleteDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  setDoc,
+  where,
+} from "firebase/firestore";
+import {
+  scoreId,
+  scores,
+  type ScoreEntry,
+  type UserScore,
+} from "@data/scores";
 import type { UserType } from "@data/users";
 import { getConfig } from "./config";
 import { getAllUsers } from "./users";
@@ -33,20 +46,42 @@ export const getSeasonScores = async (
   return new Map(snap.docs.map((d) => [d.data().uid, d.data().score]));
 };
 
-/** Every regular user, including those without points. Admin only. */
-export const getAdminScoreBoard = async (): Promise<ScoreEntry[]> => {
+/** Every user with their score in the active season, by name. Admin only. */
+export const getUserScores = async (): Promise<UserScore[]> => {
   const { season } = await getConfig();
   const [allUsers, byUid] = await Promise.all([
     getAllUsers(),
     getSeasonScores(season),
   ]);
   return allUsers
-    .filter((u) => u.role === "REGULAR")
-    .map((u) => ({
-      id: u.id,
-      name: u.name,
-      type: u.type,
-      score: byUid.get(u.id) ?? 0,
+    .map(({ id, name, type, role }) => ({
+      id,
+      name,
+      type,
+      role,
+      score: byUid.get(id) ?? null,
     }))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => a.name.localeCompare(b.name));
+};
+
+/** Creates or overwrites a user's score in the active season. Admin only. */
+export const setScore = async (
+  user: UserScore,
+  score: number
+): Promise<void> => {
+  const { season } = await getConfig();
+  const { id: uid, name, type, role } = user;
+  await setDoc(scores.ref(scoreId(season, uid)), {
+    season,
+    uid,
+    name,
+    type,
+    role,
+    score,
+  });
+};
+
+export const deleteScore = async (uid: string): Promise<void> => {
+  const { season } = await getConfig();
+  await deleteDoc(scores.ref(scoreId(season, uid)));
 };

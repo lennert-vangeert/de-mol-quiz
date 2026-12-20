@@ -121,6 +121,7 @@ service cloud.firestore {
                       && resource.data.role == 'REGULAR'
                       && resource.data.type == ownProfile().type);
       allow create, update: if isAdmin() && validScore(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /moleAwards/{season} {

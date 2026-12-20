@@ -1,12 +1,13 @@
 import { Box, Center, Divider, Loader, Text, Title } from "@mantine/core";
 import { useCallback, useState, useEffect } from "react";
 import { getAllQuizzes } from "@services/quizzes";
-import { getAdminScoreBoard } from "@services/scores";
+import { getUserScores } from "@services/scores";
 import { getContestants } from "@services/contestants";
 import { getConfig } from "@services/config";
 import type { Contestant } from "@data/contestants";
 import type { EditableQuiz } from "@data/quizzes";
-import type { ScoreEntry } from "@data/scores";
+import type { UserScore } from "@data/scores";
+import ScoresCard from "./components/ScoresCard";
 import ConfigCard from "./components/configCard";
 import ScoreboardsSection from "./components/ScoreboardsSection";
 import ContestantsCard from "./components/ContestantsCard";
@@ -16,7 +17,7 @@ import MoleScoreCard from "./components/MoleScoreCard";
 
 const AdminPage = () => {
   const [quizzes, setQuizzes] = useState<EditableQuiz[]>([]);
-  const [scoreBoard, setScoreBoard] = useState<ScoreEntry[]>([]);
+  const [userScores, setUserScores] = useState<UserScore[]>([]);
   const [contestants, setContestants] = useState<Contestant[]>([]);
   const [currentWeek, setCurrentWeek] = useState<number>(1);
   const [season, setSeason] = useState<number>(0);
@@ -30,12 +31,12 @@ const AdminPage = () => {
     try {
       const [quizRes, scoreRes, contestantRes, configRes] = await Promise.all([
         getAllQuizzes(),
-        getAdminScoreBoard(),
+        getUserScores(),
         getContestants(),
         getConfig(),
       ]);
       setQuizzes(quizRes);
-      setScoreBoard(scoreRes);
+      setUserScores(scoreRes);
       setContestants(contestantRes);
       setCurrentWeek(configRes.week);
       setSeason(configRes.season);
@@ -74,6 +75,10 @@ const AdminPage = () => {
     setQuizzes((prev) => prev.filter((q) => q.id !== quizId));
   };
 
+  const scoreBoard = userScores
+    .filter((u) => u.role === "REGULAR")
+    .map((u) => ({ ...u, score: u.score ?? 0 }));
+
   return (
     <Box p="2rem" maw="60rem" mx="auto">
       <Title order={2} mb="xl">
@@ -96,6 +101,8 @@ const AdminPage = () => {
       />
 
       <ScoreboardsSection entries={scoreBoard} />
+
+      <ScoresCard users={userScores} onChanged={fetchData} onError={setError} />
 
       <ContestantsCard
         contestants={contestants}
