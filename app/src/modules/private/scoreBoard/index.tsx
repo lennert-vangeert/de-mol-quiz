@@ -9,7 +9,10 @@ import {
 } from "@mantine/core";
 import * as React from "react";
 import Head from "@global/head";
-import { getConfig, getScoreBoard, scoreBoardOutput } from "@global/api/requests";
+import { getScoreBoard } from "@services/scores";
+import { getConfig } from "@services/config";
+import { useAuth } from "@global/firebase/useAuth";
+import type { ScoreEntry } from "@data/scores";
 import Confetti from "react-confetti";
 import { logger } from "@global/utils/logger";
 
@@ -17,7 +20,9 @@ import { logger } from "@global/utils/logger";
 const skeletonSizes = [40, 30, 25, 20, 20] as const;
 
 const ScoreBoardPage = () => {
-  const [scoreBoard, setScoreBoard] = React.useState<scoreBoardOutput[]>([]);
+  const { profile } = useAuth();
+  const type = profile?.type;
+  const [scoreBoard, setScoreBoard] = React.useState<ScoreEntry[]>([]);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -25,11 +30,12 @@ const ScoreBoardPage = () => {
 
   // Fetch logic memoized
   const fetchScoreBoard = React.useCallback(async () => {
+    if (!type) return;
     try {
       setLoading(true);
       setError(null);
       const [response, config] = await Promise.all([
-        getScoreBoard(),
+        getScoreBoard(type),
         getConfig(),
       ]);
       setScoreBoard(response);
@@ -42,7 +48,7 @@ const ScoreBoardPage = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [type]);
 
   // Run fetch on mount
   React.useEffect(() => {
@@ -92,7 +98,7 @@ const ScoreBoardPage = () => {
       }
 
       return (
-        <Table.Tr key={entry._id} h="2rem">
+        <Table.Tr key={entry.id} h="2rem">
           <Table.Td style={{ fontSize: getFontSize(currentRank) }}>
             {getMedal(currentRank)}
           </Table.Td>

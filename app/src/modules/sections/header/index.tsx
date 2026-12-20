@@ -14,7 +14,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
 import { useCallback, useEffect, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
-import { checkForAnswer, getCurrentQuiz } from "@global/api/requests";
+import { getQuizStatus } from "@services/answers";
+import { signOut } from "@global/firebase/auth";
+import { useAuth } from "@global/firebase/useAuth";
 import useApp from "@global/hooks/useApp";
 
 const Header = () => {
@@ -26,10 +28,10 @@ const Header = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [hasQuiz, setHasQuiz] = useState(false);
   const userRole = useApp((s) => s.userRole);
+  const { user } = useAuth();
 
   const handleLogout = useCallback(() => {
-    window.localStorage.removeItem("token");
-    navigate(tL("/login"));
+    void signOut().then(() => navigate(tL("/login")));
   }, [navigate, tL]);
 
   const [drawerOpened, setDrawerOpened] = useState(false);
@@ -38,24 +40,14 @@ const Header = () => {
   const openDrawer = () => setDrawerOpened(true);
 
   useEffect(() => {
-    const checkStatus = async () => {
-      try {
-        await getCurrentQuiz();
-        setHasQuiz(true);
-      } catch {
-        setHasQuiz(false);
-      }
-
-      try {
-        const response = await checkForAnswer();
-        if (response.hasUserSubmitted) setIsSubmitted(true);
-      } catch {
-        setIsSubmitted(false);
-      }
-    };
-
-    checkStatus();
-  }, []);
+    if (!user) return;
+    getQuizStatus(user.uid)
+      .then((status) => {
+        setHasQuiz(Boolean(status.quiz));
+        setIsSubmitted(status.isSubmitted);
+      })
+      .catch(() => setHasQuiz(false));
+  }, [user]);
 
   const MenuLinks = () => (
     <Flex

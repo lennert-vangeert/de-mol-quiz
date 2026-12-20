@@ -10,13 +10,12 @@ import {
   useMantineTheme,
 } from "@mantine/core";
 import * as React from "react";
-import { useTranslate } from "@global/localization";
 import { useMediaQuery } from "@mantine/hooks";
 import { useForm } from "@mantine/form";
-import { API } from "@global/api/auth";
+import { requestPasswordReset } from "@global/firebase/auth";
+import { logger } from "@global/utils/logger";
 
 const RequestResetPasswordPage = () => {
-  const { tL } = useTranslate();
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
 
@@ -38,27 +37,17 @@ const RequestResetPasswordPage = () => {
       setGeneralError("");
       setLoading(true);
 
-      API.post("/reset-password", formData)
-        .then((response) => {
-          if (response.status === 200) {
-            setSuccess(true);
-          } else {
-            setGeneralError("Er ging iets fout");
-          }
-        })
+      requestPasswordReset(formData.email)
+        .then(() => setSuccess(true))
         .catch((err) => {
-          const serverMsg = err?.response?.data?.message;
-          const status = err?.response?.status;
-          setGeneralError(
-            status === 429 && serverMsg ? serverMsg : "Er ging iets fout"
-          );
+          logger.error("Password reset failed", { error: String(err) });
+          setGeneralError("Er ging iets fout");
         })
-        .finally(() => {
-          setLoading(false);
-        });
+        .finally(() => setLoading(false));
     },
-    [tL]
+    []
   );
+
   return (
     <>
       <Head
@@ -80,11 +69,6 @@ const RequestResetPasswordPage = () => {
           <Title mb="0.5rem" order={5}>
             Wachtwoord reset
           </Title>
-          {loading && (
-            <Text size="xs" mt="sm" mb=".5rem" c="dimmed">
-              De server is waarschijnlijk aan het opstarten...
-            </Text>
-          )}
           {generalError && (
             <Text c="red" size="sm" mb="1.5rem">
               {generalError}
@@ -96,7 +80,7 @@ const RequestResetPasswordPage = () => {
               opnieuw in te stellen.
             </Text>
           ) : (
-            <form>
+            <form onSubmit={form.onSubmit(handleRequestResetPassword)}>
               <TextInput
                 label="Email"
                 type="email"
@@ -106,13 +90,7 @@ const RequestResetPasswordPage = () => {
               />
 
               <Group justify="flex-end" mt="md">
-                <Button
-                  loading={loading}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleRequestResetPassword(form.values);
-                  }}
-                >
+                <Button type="submit" loading={loading}>
                   Reset wachtwoord
                 </Button>
               </Group>

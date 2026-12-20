@@ -1,0 +1,131 @@
+import { db, expect, loginAs, newSession, submitQuiz, test } from "./fixtures.js";
+import type { Page } from "@playwright/test";
+
+const openAdmin = async (page: Page) => {
+  await loginAs(page, "admin@seed.dev");
+  await page.getByRole("link", { name: "Admin" }).click();
+  await expect(page.getByText("Bestaande quizzen")).toBeVisible();
+};
+
+const quizzesOfWeek = async (week: number) =>
+  (await db.collection("quizzes").where("week", "==", week).get()).docs;
+
+test("a player cannot open the admin page", async ({ page }) => {
+  await loginAs(page, "ada@seed.dev");
+  await page.goto("/nl/admin");
+  await expect(page).toHaveURL(/\/nl\/?$/);
+  await expect(page.getByText("Bestaande quizzen")).toBeHidden();
+});
+
+test("contestants can be added, renamed and deleted", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByPlaceholder("Naam").fill("Zoe");
+  await page.getByRole("button", { name: "Toevoegen", exact: true }).click();
+  const row = page.getByRole("row", { name: /Zoe/ });
+  await expect(row).toBeVisible();
+
+  await row.getByRole("button", { name: "Bewerken" }).click();
+  await page.getByRole("cell").getByRole("textbox").fill("Zora");
+  await page.getByRole("cell").getByRole("button", { name: "Opslaan" }).click();
+  const renamed = page.getByRole("row", { name: /Zora/ });
+  await expect(renamed).toBeVisible();
+
+  await renamed.getByRole("button", { name: "×" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Verwijderen" })
+    .click();
+  await expect(renamed).toBeHidden();
+});
+
+test("a quiz can be created, edited and deleted", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByLabel("Week").last().fill("2");
+  await page.getByLabel("Vraagtekst").fill("Testvraag");
+  await page.getByPlaceholder("Optie 1").fill("ja");
+  await page.getByPlaceholder("Optie 2").fill("nee");
+  await page.getByTitle("Correct antwoord").nth(1).check();
+  await page.getByRole("button", { name: "Aanmaken" }).click();
+  const item = page.getByRole("button", { name: /Week 2/ });
+  await expect(item).toBeVisible();
+
+  const [created] = await quizzesOfWeek(2);
+  expect(JSON.stringify(created.data())).not.toContain("isCorrect");
+
+  await item.getByText("Bewerken").click();
+  await expect(page.getByText("Quiz bewerken")).toBeVisible();
+  await expect(page.getByPlaceholder("Optie 2")).toHaveValue("nee");
+  await expect(page.getByTitle("Correct antwoord").nth(1)).toBeChecked();
+  await page.getByLabel("Vraagtekst").fill("Aangepaste vraag");
+  await page.getByRole("button", { name: "Opslaan" }).last().click();
+  await expect(page.getByText("Nieuwe quiz")).toBeVisible();
+  const [edited] = await quizzesOfWeek(2);
+  expect(edited.data().questions[0].questionText).toBe("Aangepaste vraag");
+
+  await item.getByText("Verwijderen").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Verwijderen" })
+    .click();
+  await expect(item).toBeHidden();
+  expect((await db.doc(`quizKeys/${created.id}`).get()).exists).toBe(false);
+});
+
+test("an empty question is not saved", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByLabel("Week").last().fill("3");
+  await page.getByRole("button", { name: "Aanmaken" }).click();
+  await expect(page.getByText("Opslaan mislukt")).toBeVisible();
+  expect(await quizzesOfWeek(3)).toHaveLength(0);
+});
+
+test("submissions can be viewed", async ({ page, browser }) => {
+  const player = await newSession(browser, "ada@seed.dev");
+  await submitQuiz(player);
+
+  await openAdmin(page);
+  await page.getByRole("button", { name: /Week 1/ }).click();
+  await expect(page.getByText("1 totale inzendingen")).toBeVisible();
+  await expect(page.getByText("Score: 1")).toBeVisible();
+  await expect(
+    page.getByRole("row", { name: /Wie verloor.*Jens.*Correct.*1/ })
+  ).toBeVisible();
+});
+
+test("config changes are saved", async ({ page }) => {
+  await openAdmin(page);
+  await page.getByLabel("Week").first().fill("4");
+  await page.getByText("Toon winnaar").click();
+  await page.getByRole("button", { name: "Opslaan" }).first().click();
+  await expect
+    .poll(async () => (await db.doc("config/current").get()).data())
+    .toEqual({ week: 4, season: 1, showWinner: true, isClosed: false });
+});
+
+test("the mole bonus is previewed and applied once", async ({
+  page,
+  browser,
+}) => {
+  const player = await newSession(browser, "ada@seed.dev");
+  await submitQuiz(player); // guesses Sarah, earns 1 point
+  const score = async () =>
+    (await db.doc("scores/1_user-ada").get()).data()?.score;
+
+  await openAdmin(page);
+  await page.getByRole("textbox").last().click();
+  await page.getByRole("option", { name: "Sarah" }).click();
+  await page.getByRole("button", { name: "Berekenen" }).click();
+  await expect(
+    page.getByRole("row", { name: /Ada Lovelace 1 4$/ })
+  ).toBeVisible();
+  expect(await score()).toBe(1);
+
+  await page.getByRole("button", { name: "Toepassen" }).click();
+  await expect(page.getByText("Punten toegekend.")).toBeVisible();
+  expect(await score()).toBe(4);
+
+  await page.getByRole("button", { name: "Berekenen" }).click();
+  await page.getByRole("button", { name: "Toepassen" }).click();
+  await expect(page.getByText("Toepassen mislukt")).toBeVisible();
+  expect(await score()).toBe(4);
+});

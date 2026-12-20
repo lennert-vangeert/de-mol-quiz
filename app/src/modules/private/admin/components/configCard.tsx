@@ -8,7 +8,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useState } from "react";
-import { updateConfig } from "@global/api/requests";
+import { updateConfig } from "@services/config";
 
 type Props = {
   initialWeek: number;

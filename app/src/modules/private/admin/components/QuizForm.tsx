@@ -15,24 +15,20 @@ import {
   Title,
 } from "@mantine/core";
 import { useEffect, useState } from "react";
-import {
-  createQuiz,
-  updateQuiz,
-  type Contestant,
-  type QuizInput,
-} from "@global/api/requests";
+import { createQuiz, updateQuiz } from "@services/quizzes";
+import type { Contestant } from "@data/contestants";
+import type { EditableQuiz, QuizInput } from "@data/quizzes";
 import {
   emptyQuestion,
   quizToForm,
   type QuestionDraft,
-  type QuizFromApi,
 } from "../types";
 
 type Props = {
-  editingQuiz: QuizFromApi | null;
+  editingQuiz: EditableQuiz | null;
   contestants: Contestant[];
-  onCreated: (quiz: QuizFromApi) => void;
-  onUpdated: (quiz: QuizFromApi) => void;
+  onCreated: (quiz: EditableQuiz) => void;
+  onUpdated: (quiz: EditableQuiz) => void;
   onCancel: () => void;
   onError: (message: string) => void;
 };
@@ -73,11 +69,9 @@ const QuizForm = ({
     };
     try {
       if (editingQuiz) {
-        const res = await updateQuiz(editingQuiz._id, payload);
-        onUpdated(res.data as QuizFromApi);
+        onUpdated(await updateQuiz(editingQuiz.id, payload));
       } else {
-        const res = await createQuiz(payload);
-        onCreated(res.data as QuizFromApi);
+        onCreated(await createQuiz(payload));
       }
     } catch {
       onError("Opslaan mislukt. Controleer de velden.");

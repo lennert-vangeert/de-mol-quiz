@@ -1,30 +1,28 @@
 import { Box, Center, Divider, Loader, Text, Title } from "@mantine/core";
 import { useCallback, useState, useEffect } from "react";
-import {
-  getAllQuizzes,
-  getAdminScoreBoard,
-  getContestants,
-  getConfig,
-  type AdminScoreBoardEntry,
-  type Contestant,
-} from "@global/api/requests";
+import { getAllQuizzes } from "@services/quizzes";
+import { getAdminScoreBoard } from "@services/scores";
+import { getContestants } from "@services/contestants";
+import { getConfig } from "@services/config";
+import type { Contestant } from "@data/contestants";
+import type { EditableQuiz } from "@data/quizzes";
+import type { ScoreEntry } from "@data/scores";
 import ConfigCard from "./components/configCard";
 import ScoreboardsSection from "./components/ScoreboardsSection";
 import ContestantsCard from "./components/ContestantsCard";
 import QuizList from "./components/QuizList";
 import QuizForm from "./components/QuizForm";
 import MoleScoreCard from "./components/MoleScoreCard";
-import type { QuizFromApi } from "./types";
 
 const AdminPage = () => {
-  const [quizzes, setQuizzes] = useState<QuizFromApi[]>([]);
-  const [scoreBoard, setScoreBoard] = useState<AdminScoreBoardEntry[]>([]);
+  const [quizzes, setQuizzes] = useState<EditableQuiz[]>([]);
+  const [scoreBoard, setScoreBoard] = useState<ScoreEntry[]>([]);
   const [contestants, setContestants] = useState<Contestant[]>([]);
   const [currentWeek, setCurrentWeek] = useState<number>(1);
   const [season, setSeason] = useState<number>(0);
   const [showWinner, setShowWinner] = useState<boolean>(false);
   const [isClosed, setIsClosed] = useState<boolean>(false);
-  const [editingQuiz, setEditingQuiz] = useState<QuizFromApi | null>(null);
+  const [editingQuiz, setEditingQuiz] = useState<EditableQuiz | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,7 +34,7 @@ const AdminPage = () => {
         getContestants(),
         getConfig(),
       ]);
-      setQuizzes((quizRes.data as QuizFromApi[]) ?? []);
+      setQuizzes(quizRes);
       setScoreBoard(scoreRes);
       setContestants(contestantRes);
       setCurrentWeek(configRes.week);
@@ -62,18 +60,18 @@ const AdminPage = () => {
     );
   }
 
-  const handleQuizCreated = (quiz: QuizFromApi) => {
+  const handleQuizCreated = (quiz: EditableQuiz) => {
     setQuizzes((prev) => [quiz, ...prev]);
     setEditingQuiz(null);
   };
 
-  const handleQuizUpdated = (quiz: QuizFromApi) => {
-    setQuizzes((prev) => prev.map((q) => (q._id === quiz._id ? quiz : q)));
+  const handleQuizUpdated = (quiz: EditableQuiz) => {
+    setQuizzes((prev) => prev.map((q) => (q.id === quiz.id ? quiz : q)));
     setEditingQuiz(null);
   };
 
   const handleQuizDeleted = (quizId: string) => {
-    setQuizzes((prev) => prev.filter((q) => q._id !== quizId));
+    setQuizzes((prev) => prev.filter((q) => q.id !== quizId));
   };
 
   return (
@@ -123,7 +121,7 @@ const AdminPage = () => {
         onError={setError}
       />
 
-      <MoleScoreCard contestants={contestants} />
+      <MoleScoreCard contestants={contestants} onApplied={fetchData} />
     </Box>
   );
 };

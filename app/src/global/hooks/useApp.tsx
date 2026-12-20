@@ -19,7 +19,7 @@ type AppState = {
   setIsQuizClosed: (value: boolean) => void;
 };
 
-export default create<AppState>()(
+const useApp = create<AppState>()(
   subscribeWithSelector((set) => ({
     appTitle: "De mol quiz",
     author: "Lennert Van Geert",
@@ -41,3 +41,5 @@ export default create<AppState>()(
     setIsQuizClosed: (value: boolean) => set({ isQuizClosed: value }),
   }))
 );
+
+export default useApp;

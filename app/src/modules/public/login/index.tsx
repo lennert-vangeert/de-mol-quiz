@@ -11,8 +11,10 @@ import {
 } from "@mantine/core";
 import * as React from "react";
 import { useForm } from "@mantine/form";
-import { API } from "@global/api/auth";
-import { Link } from "react-router-dom";
+import { signIn } from "@global/firebase/auth";
+import { useAuth } from "@global/firebase/useAuth";
+import { FirebaseError } from "firebase/app";
+import { Link, Navigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
 import { useMediaQuery } from "@mantine/hooks";
 import Head from "@global/head";
@@ -25,11 +27,7 @@ const LoginPage = () => {
   const [generalError, setGeneralError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
-  React.useEffect(() => {
-    if (window.localStorage.getItem("token")) {
-      window.location.href = tL("/");
-    }
-  }, []);
+  const { user } = useAuth();
 
   const form = useForm({
     initialValues: {
@@ -49,28 +47,21 @@ const LoginPage = () => {
       setGeneralError("");
       setLoading(true);
 
-      API.post("/login", formData)
-        .then((response) => {
-          if (response.status === 200) {
-            window.localStorage.setItem("token", response.data.token);
-            window.location.href = tL("/");
-          }
-        })
+      signIn(formData.email, formData.password)
         .catch((err) => {
-          const serverMsg = err?.response?.data?.message;
-          const status = err?.response?.status;
           setGeneralError(
-            status === 429 && serverMsg
-              ? serverMsg
+            err instanceof FirebaseError &&
+              err.code === "auth/too-many-requests"
+              ? "Te veel pogingen, probeer het later opnieuw."
               : "Ongeldige email of wachtwoord"
           );
         })
-        .finally(() => {
-          setLoading(false);
-        });
+        .finally(() => setLoading(false));
     },
-    [tL]
+    []
   );
+
+  if (user) return <Navigate to={tL("/")} replace />;
 
   return (
     <>
@@ -89,11 +80,6 @@ const LoginPage = () => {
           <Title mb="0.5rem" order={5}>
             Log in
           </Title>
-          {loading && (
-            <Text size="xs" mt="sm" mb=".5rem" c="dimmed">
-              De server is waarschijnlijk aan het opstarten...
-            </Text>
-          )}
           {generalError && (
             <Text c="red" size="sm" mb="1.5rem">
               {generalError}
@@ -120,9 +106,9 @@ const LoginPage = () => {
               {...form.getInputProps("password")}
             />
 
-            {/* <Anchor w="100%" ta="right" component={Link} to={tL("/request-reset-password")} size="sm">
+            <Anchor w="100%" ta="right" component={Link} to={tL("/request-reset-password")} size="sm">
               Wachtwoord vergeten?
-            </Anchor> */}
+            </Anchor>
             <Group justify="flex-end" mt="md">
               <Anchor component={Link} to={tL("/register")} size="sm">
                 Nog geen account? Registreer hier

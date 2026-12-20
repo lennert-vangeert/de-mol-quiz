@@ -14,8 +14,8 @@ import {
   createContestant,
   deleteContestant,
   updateContestant,
-  type Contestant,
-} from "@global/api/requests";
+} from "@services/contestants";
+import type { Contestant } from "@data/contestants";
 
 type Props = {
   contestants: Contestant[];
@@ -47,7 +47,7 @@ const ContestantsCard = ({ contestants, onChange, onError }: Props) => {
   };
 
   const startEdit = (c: Contestant) => {
-    setEditingId(c._id);
+    setEditingId(c.id);
     setEditingName(c.name);
   };
 
@@ -56,15 +56,15 @@ const ContestantsCard = ({ contestants, onChange, onError }: Props) => {
     setEditingName("");
   };
 
-  const handleUpdate = async (id: string) => {
+  const handleUpdate = async (contestant: Contestant) => {
     const name = editingName.trim();
     if (!name) return;
     setSaving(true);
     try {
-      const updated = await updateContestant(id, name);
+      const updated = await updateContestant(contestant, name);
       onChange(
         contestants
-          .map((c) => (c._id === id ? updated : c))
+          .map((c) => (c.id === contestant.id ? updated : c))
           .sort((a, b) => a.name.localeCompare(b.name))
       );
       cancelEdit();
@@ -87,8 +87,8 @@ const ContestantsCard = ({ contestants, onChange, onError }: Props) => {
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
-          await deleteContestant(c._id);
-          onChange(contestants.filter((x) => x._id !== c._id));
+          await deleteContestant(c.id);
+          onChange(contestants.filter((x) => x.id !== c.id));
         } catch {
           onError("Verwijderen mislukt.");
         }
@@ -131,9 +131,9 @@ const ContestantsCard = ({ contestants, onChange, onError }: Props) => {
           </Table.Thead>
           <Table.Tbody>
             {contestants.map((c) => (
-              <Table.Tr key={c._id}>
+              <Table.Tr key={c.id}>
                 <Table.Td>
-                  {editingId === c._id ? (
+                  {editingId === c.id ? (
                     <TextInput
                       value={editingName}
                       onChange={(e) =>
@@ -147,11 +147,11 @@ const ContestantsCard = ({ contestants, onChange, onError }: Props) => {
                 </Table.Td>
                 <Table.Td>
                   <Group gap="xs" justify="flex-end">
-                    {editingId === c._id ? (
+                    {editingId === c.id ? (
                       <>
                         <Button
                           size="xs"
-                          onClick={() => handleUpdate(c._id)}
+                          onClick={() => handleUpdate(c)}
                           loading={saving}
                           disabled={!editingName.trim()}
                         >

@@ -12,26 +12,23 @@ import {
 } from "@mantine/core";
 import * as React from "react";
 import { useForm } from "@mantine/form";
-import { API } from "@global/api/auth";
-import { Link, useNavigate } from "react-router-dom";
+import { register } from "@global/firebase/auth";
+import { useAuth } from "@global/firebase/useAuth";
+import { FirebaseError } from "firebase/app";
+import { Link, Navigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
 import { useMediaQuery } from "@mantine/hooks";
 import Head from "@global/head";
 import { logger } from "@global/utils/logger";
 
 const RegisterPage = () => {
-  const navigate = useNavigate();
   const { tL } = useTranslate();
   const theme = useMantineTheme();
   const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   const [generalError, setGeneralError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
-  React.useEffect(() => {
-    if (window.localStorage.getItem("token")) {
-      navigate(tL("/"));
-    }
-  }, [navigate, tL]);
+  const { profile } = useAuth();
 
   const form = useForm({
     initialValues: {
@@ -55,31 +52,30 @@ const RegisterPage = () => {
   });
 
   const registerUser = React.useCallback(
-    async (values: typeof form.values) => {
+    async (values: { name: string; email: string; password: string }) => {
       setGeneralError("");
       setLoading(true);
       try {
-        const response = await API.post("/register", {
-          name: values.name,
-          email: values.email,
-          password: values.password,
-        });
-
-        if (response.status === 200) {
-          window.localStorage.setItem("token", response.data.token);
-          navigate(tL("/"));
-        }
+        await register(values.name, values.email, values.password);
       } catch (err) {
         logger.error("Registration failed", {
           error: err instanceof Error ? err.message : String(err),
         });
-        setGeneralError("Er is iets misgegaan bij registratie");
+        setGeneralError(
+          err instanceof FirebaseError &&
+            err.code === "auth/email-already-in-use"
+            ? "Er bestaat al een account met dit emailadres"
+            : "Er is iets misgegaan bij registratie"
+        );
       } finally {
         setLoading(false);
       }
     },
-    [navigate, tL]
+    []
   );
+
+  // Waits for the profile, so the redirect cannot cut registration short.
+  if (profile) return <Navigate to={tL("/")} replace />;
 
   return (
     <>
@@ -98,12 +94,6 @@ const RegisterPage = () => {
           <Title mb="0.75rem" order={5}>
             Registreren
           </Title>
-
-          {loading && (
-            <Text size="xs" mt="sm" mb=".5rem" c="dimmed">
-              De server is waarschijnlijk aan het opstarten...
-            </Text>
-          )}
 
           {generalError && (
             <Text c="red" size="sm" mb="1rem">

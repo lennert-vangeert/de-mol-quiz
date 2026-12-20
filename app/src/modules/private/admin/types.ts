@@ -1,6 +1,4 @@
-import type { QuizInput } from "@global/api/requests";
-
-export type QuizFromApi = QuizInput & { _id: string };
+import type { EditableQuiz } from "@data/quizzes";
 
 export type QuestionDraft = {
   questionId: string;
@@ -24,7 +22,7 @@ export const emptyQuestion = (): QuestionDraft => ({
 });
 
 export const quizToForm = (
-  quiz: QuizFromApi
+  quiz: EditableQuiz
 ): { week: number; questions: QuestionDraft[] } => ({
   week: quiz.week,
   questions: quiz.questions.map((q) => ({

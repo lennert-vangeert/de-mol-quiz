@@ -14,23 +14,21 @@ import {
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { useState } from "react";
-import {
-  deleteQuiz,
-  getQuizAnswersForAdmin,
-  type AdminQuizAnswer,
-} from "@global/api/requests";
-import type { QuizFromApi } from "../types";
+import { deleteQuiz } from "@services/quizzes";
+import { getAnswersForQuiz } from "@services/answers";
+import type { Answer } from "@data/answers";
+import type { EditableQuiz } from "@data/quizzes";
 
 type Props = {
-  quizzes: QuizFromApi[];
-  onEdit: (quiz: QuizFromApi) => void;
+  quizzes: EditableQuiz[];
+  onEdit: (quiz: EditableQuiz) => void;
   onDeleted: (quizId: string) => void;
   onError: (message: string) => void;
 };
 
 const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
   const [answersByQuizId, setAnswersByQuizId] = useState<
-    Record<string, AdminQuizAnswer[]>
+    Record<string, Answer[]>
   >({});
   const [loadingByQuizId, setLoadingByQuizId] = useState<
     Record<string, boolean>
@@ -50,11 +48,11 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
     setErrorByQuizId((prev) => ({ ...prev, [quizId]: null }));
 
     try {
-      const answers = await getQuizAnswersForAdmin(quizId);
+      const answers = await getAnswersForQuiz(quizId);
       setAnswersByQuizId((prev) => ({ ...prev, [quizId]: answers }));
       setSelectedByQuizId((prev) => ({
         ...prev,
-        [quizId]: prev[quizId] ?? answers[0]?._id ?? null,
+        [quizId]: prev[quizId] ?? answers[0]?.id ?? null,
       }));
     } catch {
       setErrorByQuizId((prev) => ({
@@ -66,7 +64,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
     }
   };
 
-  const handleDelete = (quiz: QuizFromApi) => {
+  const handleDelete = (quiz: EditableQuiz) => {
     modals.openConfirmModal({
       title: `Quiz week ${quiz.week} verwijderen?`,
       children: (
@@ -79,8 +77,8 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
       confirmProps: { color: "red" },
       onConfirm: async () => {
         try {
-          await deleteQuiz(quiz._id);
-          onDeleted(quiz._id);
+          await deleteQuiz(quiz.id);
+          onDeleted(quiz.id);
         } catch {
           onError("Verwijderen mislukt.");
         }
@@ -88,7 +86,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
     });
   };
 
-  const getQuestionText = (quiz: QuizFromApi, questionId: string) =>
+  const getQuestionText = (quiz: EditableQuiz, questionId: string) =>
     quiz.questions.find((q) => q.questionId === questionId)?.questionText ??
     questionId;
 
@@ -112,12 +110,12 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
           }}
         >
           {quizzes.map((quiz) => {
-            const quizAnswers = answersByQuizId[quiz._id] ?? [];
-            const isAnswersLoading = loadingByQuizId[quiz._id];
-            const answersError = errorByQuizId[quiz._id];
+            const quizAnswers = answersByQuizId[quiz.id] ?? [];
+            const isAnswersLoading = loadingByQuizId[quiz.id];
+            const answersError = errorByQuizId[quiz.id];
 
             return (
-              <Accordion.Item key={quiz._id} value={quiz._id}>
+              <Accordion.Item key={quiz.id} value={quiz.id}>
                 <Accordion.Control>
                   <Group justify="space-between" wrap="nowrap">
                     <Group gap="sm">
@@ -171,14 +169,14 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                           label="Bekijk inzending van"
                           placeholder="Kies deelnemer"
                           data={quizAnswers.map((submission) => ({
-                            value: submission._id,
-                            label: submission.userName ?? "Onbekend",
+                            value: submission.id,
+                            label: submission.userName,
                           }))}
-                          value={selectedByQuizId[quiz._id] ?? null}
+                          value={selectedByQuizId[quiz.id] ?? null}
                           onChange={(value) =>
                             setSelectedByQuizId((prev) => ({
                               ...prev,
-                              [quiz._id]: value,
+                              [quiz.id]: value,
                             }))
                           }
                           w={320}
@@ -192,7 +190,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                         const selectedSubmission =
                           quizAnswers.find(
                             (submission) =>
-                              submission._id === selectedByQuizId[quiz._id]
+                              submission.id === selectedByQuizId[quiz.id]
                           ) ?? quizAnswers[0];
 
                         return (
@@ -201,16 +199,14 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                               <Group justify="space-between">
                                 <Group gap="sm">
                                   <Text fw={600}>
-                                    {selectedSubmission.userName ?? "Onbekend"}
+                                    {selectedSubmission.userName}
                                   </Text>
                                   <Badge variant="light">
                                     Score: {selectedSubmission.totalScore}
                                   </Badge>
                                 </Group>
                                 <Text size="sm" c="dimmed">
-                                  {new Date(
-                                    selectedSubmission.createdAt
-                                  ).toLocaleString("nl-BE")}
+                                  {selectedSubmission.createdAt.toLocaleString("nl-BE")}
                                 </Text>
                               </Group>
                             </Paper>
@@ -227,7 +223,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                               <Table.Tbody>
                                 {selectedSubmission.answers.map((answer) => (
                                   <Table.Tr
-                                    key={`${selectedSubmission._id}-${answer.questionId}`}
+                                    key={`${selectedSubmission.id}-${answer.questionId}`}
                                   >
                                     <Table.Td>
                                       {getQuestionText(quiz, answer.questionId)}

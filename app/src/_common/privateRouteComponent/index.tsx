@@ -1,9 +1,10 @@
-import { TOKEN } from "@global/api/auth";
-import { getConfig } from "@global/api/requests";
-import { useTranslate } from "@global/localization";
-import useApp from "@global/hooks/useApp";
+import { Center, Loader } from "@mantine/core";
 import React from "react";
 import { Navigate } from "react-router-dom";
+import { useTranslate } from "@global/localization";
+import { useAuth } from "@global/firebase/useAuth";
+import useApp from "@global/hooks/useApp";
+import CompleteProfile from "@common/completeProfile";
 import ClosedPage from "../../modules/misc/closedPage";
 
 type PrivateRouteProps = {
@@ -16,30 +17,27 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({
   children,
 }) => {
   const { tL } = useTranslate();
+  const { user, profile, loading } = useAuth();
   const isActive = import.meta.env.VITE_ISACTIVE === "true";
   const userRole = useApp((s) => s.userRole);
   const isQuizClosed = useApp((s) => s.isQuizClosed);
-  const setIsQuizClosed = useApp((s) => s.setIsQuizClosed);
 
-  React.useEffect(() => {
-    if (!TOKEN) return;
-    getConfig()
-      .then((config) => setIsQuizClosed(config.isClosed))
-      .catch(() => {
-        // 423 interceptor already handled flipping the flag if applicable.
-      });
-  }, [setIsQuizClosed]);
+  const spinner = (
+    <Center mih="80vh">
+      <Loader />
+    </Center>
+  );
 
-  if (!TOKEN) {
-    window.location.href = isActive ? tL("/login") : tL("/inactive");
-    return null;
+  if (loading) return spinner;
+  if (!user) {
+    return <Navigate to={tL(isActive ? "/login" : "/inactive")} replace />;
   }
+  if (profile === undefined) return spinner;
+  if (profile === null) return <CompleteProfile user={user} />;
 
-  // Only enforce role once it's known; null means token refresh is still in-flight
-  if (userRole !== null && !allowedRoles.includes(userRole)) {
+  if (!allowedRoles.includes(userRole)) {
     return <Navigate to={tL("/")} replace />;
   }
-
   if (isQuizClosed && userRole !== "ADMIN") {
     return <ClosedPage />;
   }

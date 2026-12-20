@@ -1,0 +1,132 @@
+rules_version = '2';
+
+// Players only read; everything that affects a score is written by the
+// `submit-answer` function (Admin SDK, bypasses these rules) or by an admin.
+// Keep the validX helpers in sync with the types in src/data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function config() {
+      return get(/databases/$(database)/documents/config/current).data;
+    }
+
+    function ownProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function typeFor(email) {
+      return email.matches('.*@codifly[.]be') ? 'corporate' : 'private';
+    }
+
+    function validNewUser(d) {
+      return d.keys().hasOnly(['name', 'email', 'type', 'role', 'createdAt'])
+             && d.name is string && d.name.size() >= 1 && d.name.size() <= 100
+             && d.email == request.auth.token.email
+             && d.type == typeFor(request.auth.token.email)
+             && d.role == 'REGULAR'
+             && d.createdAt == request.time;
+    }
+
+    function validConfig(d) {
+      return d.keys().hasOnly(['week', 'season', 'showWinner', 'isClosed'])
+             && d.week is int && d.week >= 0
+             && d.season is int && d.season >= 0
+             && d.showWinner is bool
+             && d.isClosed is bool;
+    }
+
+    function validContestant(d) {
+      return d.keys().hasOnly(['name', 'season'])
+             && d.name is string && d.name.size() >= 1
+             && d.season is int;
+    }
+
+    function validQuiz(d) {
+      return d.keys().hasOnly(['week', 'season', 'questions', 'createdAt', 'updatedAt'])
+             && d.week is int
+             && d.season is int
+             && d.questions is list;
+    }
+
+    function validScore(d) {
+      return d.keys().hasOnly(['season', 'uid', 'name', 'type', 'role', 'score'])
+             && d.season is int
+             && d.uid is string
+             && d.name is string
+             && d.type in ['private', 'corporate']
+             && d.role in ['ADMIN', 'REGULAR']
+             && d.score is number;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) && validNewUser(request.resource.data);
+    }
+
+    match /config/current {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() && validConfig(request.resource.data);
+    }
+
+    match /contestants/{id} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() && validContestant(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /quizzes/{id} {
+      // Players: only this week's quiz, and only while the quiz is open.
+      allow read: if isAdmin()
+                  || (isSignedIn()
+                      && config().isClosed == false
+                      && resource.data.season == config().season
+                      && resource.data.week == config().week);
+      allow create, update: if isAdmin() && validQuiz(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /quizKeys/{quizId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /answers/{id} {
+      allow read: if isAdmin();
+    }
+
+    match /submissions/{id} {
+      // Matched on the id, so that a missing marker is readable too.
+      allow get: if isSignedIn() && id.split('_')[1] == request.auth.uid;
+    }
+
+    match /scores/{id} {
+      // Players see the top 10 of their own type, while the quiz is open.
+      allow get: if isAdmin();
+      allow list: if isAdmin()
+                  || (isSignedIn()
+                      && request.query.limit <= 10
+                      && config().isClosed == false
+                      && resource.data.role == 'REGULAR'
+                      && resource.data.type == ownProfile().type);
+      allow create, update: if isAdmin() && validScore(request.resource.data);
+    }
+
+    match /moleAwards/{season} {
+      allow read: if isAdmin();
+      // No update: applying the bonus a second time fails the whole batch.
+      allow create: if isAdmin();
+    }
+  }
+}

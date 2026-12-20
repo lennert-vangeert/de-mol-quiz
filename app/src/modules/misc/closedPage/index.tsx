@@ -1,9 +1,5 @@
 import { Button, Center, Paper, Stack, Text, Title } from "@mantine/core";
-
-const handleLogout = () => {
-  window.localStorage.removeItem("token");
-  window.location.href = "/login";
-};
+import { signOut } from "@global/firebase/auth";
 
 const ClosedPage = () => (
   <Center mih="80vh" p="2rem">
@@ -15,7 +11,7 @@ const ClosedPage = () => (
         <Text ta="center" c="dimmed">
           De quiz is momenteel niet beschikbaar. Kom later terug.
         </Text>
-        <Button variant="subtle" onClick={handleLogout}>
+        <Button variant="subtle" onClick={() => void signOut()}>
           Uitloggen
         </Button>
       </Stack>

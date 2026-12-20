@@ -1,5 +1,5 @@
 import { Paper, SimpleGrid, Table, Text, Title } from "@mantine/core";
-import type { AdminScoreBoardEntry } from "@global/api/requests";
+import type { ScoreEntry } from "@data/scores";
 
 const getMedal = (rank: number): string | number => {
   if (rank === 1) return "🥇";
@@ -10,7 +10,7 @@ const getMedal = (rank: number): string | number => {
 
 type ScoreTableProps = {
   title: string;
-  entries: AdminScoreBoardEntry[];
+  entries: ScoreEntry[];
 };
 
 const ScoreTable = ({ title, entries }: ScoreTableProps) => {
@@ -42,7 +42,7 @@ const ScoreTable = ({ title, entries }: ScoreTableProps) => {
                 lastScore = entry.score;
               }
               return (
-                <Table.Tr key={entry._id}>
+                <Table.Tr key={entry.id}>
                   <Table.Td>{getMedal(currentRank)}</Table.Td>
                   <Table.Td>{entry.name}</Table.Td>
                   <Table.Td>{entry.score}</Table.Td>
@@ -57,7 +57,7 @@ const ScoreTable = ({ title, entries }: ScoreTableProps) => {
 };
 
 type Props = {
-  entries: AdminScoreBoardEntry[];
+  entries: ScoreEntry[];
 };
 
 const ScoreboardsSection = ({ entries }: Props) => {

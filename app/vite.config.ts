@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import svgr from "vite-plugin-svgr";
+import { devApi } from "./scripts/devApi";
 
 // Using import.meta.url to construct __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -24,6 +25,7 @@ export default defineConfig({
       },
     }),
     react(),
+    devApi(),
   ],
   server: {
     port: 4000,
@@ -32,6 +34,8 @@ export default defineConfig({
     alias: {
       "@global": path.resolve(__dirname, "src/global"),
       "@common": path.resolve(__dirname, "src/_common"),
+      "@data": path.resolve(__dirname, "src/data"),
+      "@services": path.resolve(__dirname, "src/services"),
     },
   },
 });

@@ -7,18 +7,15 @@ import { MantineStyles } from "@global/style/mantineTheme/index.tsx";
 import { HelmetProvider } from "react-helmet-async";
 import { router } from "./modules/routes";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import { refreshToken, TOKEN } from "@global/api/auth";
-
-// Refresh token once at app start to populate the user role in Zustand
-if (TOKEN) {
-  refreshToken();
-}
+import { AuthProvider } from "@global/firebase/AuthProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <HelmetProvider>
       <MantineStyles>
-        <RouterProvider router={router} />
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
       </MantineStyles>
     </HelmetProvider>
     <SpeedInsights />
