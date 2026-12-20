@@ -1,23 +1,14 @@
-import {
-  Anchor,
-  Center,
-  Paper,
-  Skeleton,
-  Table,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Anchor, Center, Paper, Table, Text, Title } from "@mantine/core";
 import * as React from "react";
 import Head from "@global/head";
 import { getScoreBoard } from "@services/scores";
 import { getConfig } from "@services/config";
 import { useAuth } from "@global/firebase/useAuth";
 import type { ScoreEntry } from "@data/scores";
-import Confetti from "react-confetti";
 import { logger } from "@global/utils/logger";
-
-// Pull constant arrays/functions out of the component
-const skeletonSizes = [40, 30, 25, 20, 20] as const;
+import { FingerprintLoader } from "@common/fingerprint";
+import FinaleLamps from "./components/FinaleLamps";
+import classes from "./scoreBoard.module.css";
 
 const ScoreBoardPage = () => {
   const { profile } = useAuth();
@@ -70,22 +61,6 @@ const ScoreBoardPage = () => {
     [visibleEntries]
   );
 
-  // Medal or number logic
-  const getMedal = React.useCallback((rank: number) => {
-    if (rank === 1) return "🥇";
-    if (rank === 2) return "🥈";
-    if (rank === 3) return "🥉";
-    return rank;
-  }, []);
-
-  // Dynamic font sizes for top positions
-  const getFontSize = React.useCallback((rank: number) => {
-    if (rank === 1) return "2rem";
-    if (rank === 2) return "1.5rem";
-    if (rank === 3) return "1.25rem";
-    return "1rem";
-  }, []);
-
   // Build rows once unless dependencies change, using dense ranking
   const rows = React.useMemo(() => {
     let lastScore: number | null = null;
@@ -98,30 +73,25 @@ const ScoreBoardPage = () => {
       }
 
       return (
-        <Table.Tr key={entry.id} h="2rem">
-          <Table.Td style={{ fontSize: getFontSize(currentRank) }}>
-            {getMedal(currentRank)}
-          </Table.Td>
-          <Table.Td>{entry.name}</Table.Td>
-          <Table.Td>{entry.score}</Table.Td>
+        <Table.Tr key={entry.id} data-rank={currentRank}>
+          <Table.Td className={classes.rank}>{currentRank}</Table.Td>
+          <Table.Td className={classes.name}>{entry.name}</Table.Td>
+          <Table.Td className={classes.score}>{entry.score}</Table.Td>
         </Table.Tr>
       );
     });
-  }, [sortedEntries, getMedal, getFontSize]);
+  }, [sortedEntries]);
 
-  // Identify winner for celebration
-  const winner = sortedEntries[0];
-  const width = window.innerWidth;
-  const height = window.innerHeight;
+  const showFinale = showWinner && !loading && sortedEntries.length > 0;
 
   // If API error
   if (error) {
     return (
       <>
         <Head title="Scorebord" description="Bekijk de hoogste scores" />
-        <Center h="100%" p="2rem">
-          <Paper shadow="xl" withBorder p="md" w="100%" maw="37.5rem">
-            <Text>{error}</Text>
+        <Center mih="60vh" py="xl">
+          <Paper withBorder p="xl" w="100%" maw="32rem">
+            <Text mb="sm">{error}</Text>
             <Anchor component="button" onClick={() => window.location.reload()}>
               Refresh
             </Anchor>
@@ -138,73 +108,36 @@ const ScoreBoardPage = () => {
         description="Bekijk de hoogste scores"
         SEODisabled
       />
-      <Center h="100%" py="2rem">
-        <Paper shadow="xl" withBorder p="md" w="100%" maw="37.5rem">
-          <Title order={2} mb="md">
-            Scorebord
-          </Title>
+      <div className={classes.page}>
+        <Title order={1} ta="center" mb="lg">
+          Scorebord
+        </Title>
 
-          {loading && (
-            <Table>
-              <Table.Thead>
-                <Table.Tr h="2rem">
-                  <Table.Th />
-                  <Table.Th>Naam</Table.Th>
-                  <Table.Th>Score</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {skeletonSizes.map((size, i) => (
-                  <Table.Tr key={i} h="2rem">
-                    <Table.Td>
-                      <Skeleton circle width={size} height={size} />
-                    </Table.Td>
-                    <Table.Td>
-                      <Skeleton miw="8.7rem" w="100%" h={20} />
-                    </Table.Td>
-                    <Table.Td>
-                      <Skeleton w="35%" h={20} />
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
-          )}
+        {loading && <FingerprintLoader />}
 
-          {!loading && sortedEntries.length > 0 && (
-            <Table>
+        {showFinale && <FinaleLamps entries={sortedEntries} />}
+
+        {!loading && sortedEntries.length > 0 && (
+          <Paper withBorder p="xs">
+            <Table className={classes.table}>
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th />
                   <Table.Th>Naam</Table.Th>
-                  <Table.Th>Score</Table.Th>
+                  <Table.Th ta="right">Score</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>{rows}</Table.Tbody>
             </Table>
-          )}
+          </Paper>
+        )}
 
-          {!loading && sortedEntries.length === 0 && (
-            <Text>Er zijn nog geen scores.</Text>
-          )}
-
-          {/* Winner celebration */}
-          {showWinner && !loading && winner && (
-            <Center mt="2rem">
-              <Confetti
-                style={{ position: "fixed", inset: 0, zIndex: 1 }}
-                width={width}
-                height={height}
-                recycle
-              />
-              <Text size="xl" fw={700} ta="center">
-                Proficiat {winner.name}! Jij bent de winnaar met {winner.score}{" "}
-                punten! 🎉
-              </Text>
-            </Center>
-          )}
-        </Paper>
-      </Center>
+        {!loading && sortedEntries.length === 0 && (
+          <Text ta="center" c="dimmed">
+            Er zijn nog geen scores.
+          </Text>
+        )}
+      </div>
     </>
   );
 };

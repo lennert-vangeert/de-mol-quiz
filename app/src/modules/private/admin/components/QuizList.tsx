@@ -116,8 +116,8 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
 
             return (
               <Accordion.Item key={quiz.id} value={quiz.id}>
-                <Accordion.Control>
-                  <Group justify="space-between" wrap="nowrap">
+                <Group wrap="wrap" gap={0} pr="sm">
+                  <Accordion.Control style={{ flex: "1 1 14rem", width: "auto" }}>
                     <Group gap="sm">
                       <Text fw={600}>Week {quiz.week}</Text>
                       <Badge variant="light">
@@ -127,31 +127,25 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                         {quizAnswers.length} inzendingen
                       </Badge>
                     </Group>
-                    <Group gap="xs">
-                      <Button
-                        size="xs"
-                        variant="light"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onEdit(quiz);
-                        }}
-                      >
-                        Bewerken
-                      </Button>
-                      <Button
-                        size="xs"
-                        color="red"
-                        variant="light"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleDelete(quiz);
-                        }}
-                      >
-                        Verwijderen
-                      </Button>
-                    </Group>
+                  </Accordion.Control>
+                  <Group gap="xs" py="xs" pl="md">
+                    <Button
+                      size="xs"
+                      variant="light"
+                      onClick={() => onEdit(quiz)}
+                    >
+                      Bewerken
+                    </Button>
+                    <Button
+                      size="xs"
+                      color="red"
+                      variant="light"
+                      onClick={() => handleDelete(quiz)}
+                    >
+                      Verwijderen
+                    </Button>
                   </Group>
-                </Accordion.Control>
+                </Group>
 
                 <Accordion.Panel>
                   {isAnswersLoading ? (
@@ -179,7 +173,8 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                               [quiz.id]: value,
                             }))
                           }
-                          w={320}
+                          w="100%"
+                          maw={320}
                         />
                         <Text size="sm" c="dimmed">
                           {quizAnswers.length} totale inzendingen
@@ -211,6 +206,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                               </Group>
                             </Paper>
 
+                            <Table.ScrollContainer minWidth={480}>
                             <Table>
                               <Table.Thead>
                                 <Table.Tr>
@@ -246,6 +242,7 @@ const QuizList = ({ quizzes, onEdit, onDeleted, onError }: Props) => {
                                 ))}
                               </Table.Tbody>
                             </Table>
+                            </Table.ScrollContainer>
                           </>
                         );
                       })()}

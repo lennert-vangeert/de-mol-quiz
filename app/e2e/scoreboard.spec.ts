@@ -43,3 +43,28 @@ test("announces the winner when enabled", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Proficiat Ada Lovelace!")).toBeVisible();
 });
+
+test("a tie for first place names everyone", async ({ page }) => {
+  for (const [uid, name] of [
+    ["user-ada", "Ada Lovelace"],
+    ["user-grace", "Grace Hopper"],
+  ] as const) {
+    await db.doc(`scores/1_${uid}`).set({
+      season: 1,
+      uid,
+      name,
+      type: "private",
+      role: "REGULAR",
+      score: 8,
+    });
+  }
+  await db.doc("config/current").update({ showWinner: true });
+  await loginAs(page, "grace@seed.dev");
+  await page.goto("/nl/scoreboard");
+  await expect(page.getByText(/Proficiat .+ en .+! Jullie/)).toContainText(
+    "Ada Lovelace"
+  );
+  await expect(page.getByText(/Proficiat .+ en .+! Jullie/)).toContainText(
+    "Grace Hopper"
+  );
+});

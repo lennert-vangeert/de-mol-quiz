@@ -1,4 +1,4 @@
-import { Center, Loader } from "@mantine/core";
+import { FingerprintLoader } from "@common/fingerprint";
 import React from "react";
 import { Navigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
@@ -22,11 +22,7 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({
   const userRole = useApp((s) => s.userRole);
   const isQuizClosed = useApp((s) => s.isQuizClosed);
 
-  const spinner = (
-    <Center mih="80vh">
-      <Loader />
-    </Center>
-  );
+  const spinner = <FingerprintLoader />;
 
   if (loading) return spinner;
   if (!user) {

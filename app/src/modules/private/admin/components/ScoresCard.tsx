@@ -64,12 +64,13 @@ const ScoresCard = ({ users, onChanged, onError }: Props) => {
       <Title order={4} mb="md">
         Scores beheren
       </Title>
-      <Table>
+      <Table.ScrollContainer minWidth={300}>
+      <Table horizontalSpacing={6}>
         <Table.Thead>
           <Table.Tr>
             <Table.Th>Naam</Table.Th>
-            <Table.Th w={140}>Score</Table.Th>
-            <Table.Th w={160} />
+            <Table.Th w={96}>Score</Table.Th>
+            <Table.Th w={1} />
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -98,10 +99,12 @@ const ScoresCard = ({ users, onChanged, onError }: Props) => {
                     min={0}
                     allowDecimal={false}
                     placeholder="geen"
+                    hideControls
+                    w={72}
                   />
                 </Table.Td>
                 <Table.Td>
-                  <Group gap="xs" justify="flex-end">
+                  <Group gap={6} justify="flex-end" wrap="nowrap">
                     <Button
                       size="xs"
                       disabled={!changed}
@@ -128,6 +131,7 @@ const ScoresCard = ({ users, onChanged, onError }: Props) => {
           })}
         </Table.Tbody>
       </Table>
+      </Table.ScrollContainer>
     </Paper>
   );
 };

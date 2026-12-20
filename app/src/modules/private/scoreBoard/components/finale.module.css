@@ -1,0 +1,124 @@
+.finale {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 0.75rem 1.25rem;
+  background: #040708;
+  border: 1px solid var(--mol-line);
+  border-radius: 1rem;
+  text-align: center;
+}
+
+.lamps {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lamp {
+  position: relative;
+  flex: 1;
+  max-width: 9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.glow {
+  position: absolute;
+  top: -1.5rem;
+  left: 50%;
+  width: 9rem;
+  height: 9rem;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    rgb(255 197 107 / 55%),
+    rgb(255 197 107 / 0%)
+  );
+  pointer-events: none;
+}
+
+.shade {
+  width: 3.5rem;
+  height: 2rem;
+  background: var(--mol-warm);
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+}
+
+.foot {
+  width: 0.25rem;
+  height: 2.25rem;
+  background: #55686c;
+}
+
+.label {
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 3px solid #55686c;
+  font-family: var(--mol-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.verdict {
+  margin: 1.25rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--mol-warm);
+  animation: appear 500ms ease-out var(--off) both;
+}
+
+/* Losing lamps go dark and stay dark. */
+.lamp:not([data-winner]) .glow {
+  animation: fade-out 500ms ease-in var(--off) forwards;
+}
+
+.lamp:not([data-winner]) .shade {
+  animation: shade-off 500ms ease-in var(--off) forwards;
+}
+
+.lamp:not([data-winner]) .label {
+  animation: dim 500ms ease-in var(--off) forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes shade-off {
+  to {
+    background: #24393d;
+  }
+}
+
+@keyframes dim {
+  to {
+    color: var(--mol-muted);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verdict {
+    animation: none;
+  }
+
+  .lamp:not([data-winner]) .glow,
+  .lamp:not([data-winner]) .shade,
+  .lamp:not([data-winner]) .label {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+}

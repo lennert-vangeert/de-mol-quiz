@@ -1,245 +1,123 @@
-import type {
-  MantineBreakpointsValues,
-  MantineThemeOverride,
+import {
+  createTheme,
+  MantineProvider,
+  type MantineColorsTuple,
 } from "@mantine/core";
-import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import type * as React from "react";
 
-const colors = {
-  text: "#1E1A16",
-  white: "#FFFFFF",
-  black: "#111827",
-  dark: "#374022",
-  medium: "#4F5A32",
-  light: "#6C7650",
-  mainBackground: "#F6F1E8",
-  backgroundTransparent: "transparent",
-  warning: "#D3A45B",
-  default: {
-    primary: "#4F5A32",
-    hover: "#374022",
-    focus: "#4F5A32",
-    active: "#2D341C",
-    disabled: "#D1D5DB",
-  },
-};
+/** Teal taken from the fingerprint in the logo. */
+const mol: MantineColorsTuple = [
+  "#e6f6f5",
+  "#cbeae8",
+  "#a3dad7",
+  "#7acac6",
+  "#58bab6",
+  "#3fa9a6",
+  "#338c89",
+  "#28706e",
+  "#1d5453",
+  "#123837",
+];
 
-const breakpoints: MantineBreakpointsValues = {
-  xs: "20rem",
-  sm: "36rem",
-  md: "48rem",
-  lg: "58.75rem",
-  xl: "87.5rem",
-};
+/** Mantine builds its dark scheme from these: 0 text, 4 borders, 6 surface, 7 body. */
+const dark: MantineColorsTuple = [
+  "#d7dee0",
+  "#b9c4c6",
+  "#8a9a9d",
+  "#55686c",
+  "#24393d",
+  "#1a2d31",
+  "#132225",
+  "#0b1416",
+  "#081012",
+  "#050a0b",
+];
 
-const spacing: MantineBreakpointsValues = {
-  xs: "0.25rem",
-  sm: "0.5rem",
-  md: "1rem",
-  lg: "1.25rem",
-  xl: "1.5rem",
-};
+const red: MantineColorsTuple = [
+  "#ffeced",
+  "#ffd9da",
+  "#f9b1b3",
+  "#f4868a",
+  "#ee6368",
+  "#e5484d",
+  "#d93a40",
+  "#c12d33",
+  "#ad262c",
+  "#981b22",
+];
 
-const borderRadii = {
-  button: "4px",
-  input: "4px",
-};
+const body = '"Inter Variable", system-ui, -apple-system, sans-serif';
 
-const borderWidths = {
-  buttonOutlineVariant: "2px",
-  input: "1px",
-};
-
-const theme: MantineThemeOverride = {
-  primaryColor: "default",
+const theme = createTheme({
+  primaryColor: "mol",
   primaryShade: 5,
-  white: colors.white,
-  black: colors.black,
-  colors: {
-    default: [
-      colors.default.disabled,
-      "#E7D9C5",
-      "#D8C3A5",
-      "#C3AA84",
-      colors.default.focus,
-      colors.default.primary,
-      colors.default.hover,
-      colors.default.active,
-      "#212715",
-      "#171B0F",
-    ],
-    error: [
-      "#ffebee",
-      "#fbd8da",
-      "#edb0b3",
-      "#df858a",
-      "#d46167",
-      "#cd4950",
-      "#cb3d45",
-      "#b42f36",
-      "#a1262f",
-      "#8e1c26",
-    ],
-    success: [
-      "#f3faed",
-      "#e8f0de",
-      "#cfe1bc",
-      "#b4cf97",
-      "#9ec078",
-      "#90b764",
-      "#88b458",
-      "#759e47",
-      "#678c3e",
-      "#567930",
-    ],
-  },
-  fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+  colors: { mol, dark, red },
+  autoContrast: true,
+  luminanceThreshold: 0.28,
+  fontFamily: body,
   fontSizes: {
-    xs: "0.6875rem",
+    xs: "0.75rem",
     sm: "0.875rem",
-    md: "0.875rem",
-    lg: "1rem",
-    xl: "1.25rem",
-  },
-  lineHeights: {
-    xs: "1.4",
-    sm: "1.45",
-    md: "1.5",
-    lg: "1.6",
-    xl: "1.65",
+    md: "1rem",
+    lg: "1.125rem",
+    xl: "1.375rem",
   },
   headings: {
-    fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
-    textWrap: "wrap",
+    fontFamily: "var(--mol-display)",
+    fontWeight: "400",
+    textWrap: "balance",
     sizes: {
-      h1: {
-        fontSize: "2.25rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
-      h2: {
-        fontSize: "2rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
-      h3: {
-        fontSize: "1.75rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
-      h4: {
-        fontSize: "1.5rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
-      h5: {
-        fontSize: "1.25rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
-      h6: {
-        fontSize: "1rem",
-        fontWeight: "900",
-        lineHeight: "1.5",
-      },
+      h1: { fontSize: "3.25rem", lineHeight: "1" },
+      h2: { fontSize: "2.75rem", lineHeight: "1.05" },
+      h3: { fontSize: "2rem", lineHeight: "1.1" },
+      h4: { fontSize: "1.25rem", lineHeight: "1.4" },
+      h5: { fontSize: "1.125rem", lineHeight: "1.4" },
+      h6: { fontSize: "1rem", lineHeight: "1.4" },
     },
   },
-  spacing,
-  breakpoints,
+  breakpoints: {
+    xs: "20rem",
+    sm: "36rem",
+    md: "48rem",
+    lg: "58.75rem",
+    xl: "87.5rem",
+  },
+  spacing: {
+    xs: "0.5rem",
+    sm: "0.75rem",
+    md: "1rem",
+    lg: "1.5rem",
+    xl: "2rem",
+  },
+  defaultRadius: "md",
   focusRing: "auto",
-  defaultRadius: borderRadii.input,
   components: {
-    Input: {
-      styles: {
-        input: {
-          borderWidth: borderWidths.input,
-          borderColor: "#D8C7AE",
-          backgroundColor: colors.white,
-          color: colors.text,
-        },
-        invalid: {
-          color: "error",
-        },
-      },
-    },
-    Checkbox: {
-      styles: {
-        input: {
-          borderWidth: borderWidths.input,
-          borderColor: "#B9A78B",
-        },
-      },
-    },
-    Radio: {
-      styles: {
-        radio: {
-          borderWidth: borderWidths.input,
-          borderColor: "#B9A78B",
-        },
-      },
-    },
-    Button: {
-      styles: {
-        root: {
-          borderRadius: borderRadii.button,
-        },
-        outline: {
-          borderRadius: borderRadii.button,
-          borderImage: borderWidths.buttonOutlineVariant,
-        },
-      },
-    },
+    Paper: { defaultProps: { radius: "lg" } },
+    Button: { styles: { root: { fontWeight: 600 } } },
+    Input: { styles: { input: { backgroundColor: "var(--mol-ink)" } } },
     Modal: {
+      defaultProps: { centered: true, radius: "lg" },
       styles: {
-        header: {
-          left: 0,
-          right: 0,
-        },
-        title: {
-          fontWeight: "bold",
-          fontSize: "1.375rem",
-          lineHeight: "1.5",
-        },
-        body: {
-          minWidth: "15rem",
-        },
-      },
-    },
-    AppShell: {
-      styles: {
-        main: {
-          minWidth: breakpoints.xs,
-          backgroundColor: colors.mainBackground,
-          color: colors.text,
-        },
-      },
-    },
-    Paper: {
-      styles: {
-        root: {
-          backgroundColor: "#FFFDF9",
-          borderColor: "#E2D2BB",
-        },
+        content: { backgroundColor: "var(--mol-surface)" },
+        header: { backgroundColor: "var(--mol-surface)" },
+        title: { fontWeight: 700 },
       },
     },
     Table: {
-      styles: {
-        th: {
-          color: colors.dark,
-          backgroundColor: "#F2E8D9",
-        },
-      },
+      defaultProps: { verticalSpacing: "sm" },
+      styles: { th: { color: "var(--mol-muted)", fontWeight: 600 } },
     },
+    Tabs: { styles: { tab: { fontWeight: 600 } } },
   },
-};
+});
 
 type MantineStylesProps = {
   children: React.ReactNode;
 };
 
 export const MantineStyles = ({ children }: MantineStylesProps) => (
-  <MantineProvider theme={theme}>
+  <MantineProvider theme={theme} forceColorScheme="dark">
     <ModalsProvider>{children}</ModalsProvider>
   </MantineProvider>
 );

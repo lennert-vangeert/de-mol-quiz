@@ -1,43 +1,35 @@
 import {
-  Anchor,
   AppShellHeader,
-  Box,
-  Flex,
-  Text,
-  useMantineTheme,
-  Drawer,
   Burger,
+  Drawer,
   Indicator,
+  UnstyledButton,
 } from "@mantine/core";
-import AppIcon from "@common/appIcon/appIcon";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import logo from "@common/appIcon/_assets/de-mol-logo.png";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
 import { useCallback, useEffect, useState } from "react";
-import { useMediaQuery } from "@mantine/hooks";
 import { getQuizStatus } from "@services/answers";
 import { signOut } from "@global/firebase/auth";
 import { useAuth } from "@global/firebase/useAuth";
 import useApp from "@global/hooks/useApp";
+import classes from "./header.module.css";
 
 const Header = () => {
   const { tL } = useTranslate();
   const navigate = useNavigate();
-  const theme = useMantineTheme();
-  const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.md})`);
   const { pathname } = useLocation();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [hasQuiz, setHasQuiz] = useState(false);
+  const [drawerOpened, setDrawerOpened] = useState(false);
   const userRole = useApp((s) => s.userRole);
   const { user } = useAuth();
+
+  const closeDrawer = () => setDrawerOpened(false);
 
   const handleLogout = useCallback(() => {
     void signOut().then(() => navigate(tL("/login")));
   }, [navigate, tL]);
-
-  const [drawerOpened, setDrawerOpened] = useState(false);
-
-  const closeDrawer = () => setDrawerOpened(false);
-  const openDrawer = () => setDrawerOpened(true);
 
   useEffect(() => {
     if (!user) return;
@@ -47,71 +39,61 @@ const Header = () => {
         setIsSubmitted(status.isSubmitted);
       })
       .catch(() => setHasQuiz(false));
-  }, [user]);
+    // Checked again per page, so the dot goes away once the quiz is in.
+  }, [user, pathname]);
 
-  const MenuLinks = () => (
-    <Flex
-      mx="2rem"
-      direction={isMobile ? "column" : "row"}
-      gap={isMobile ? "xl" : "2rem"}
-      align={isMobile ? "stretch" : "center"}
-    >
-      {pathname === tL("/") ? null : (
-        <Indicator disabled={!hasQuiz || isSubmitted} size={12} color="red" processing>
-          <Anchor component={Link} to={tL("/")} onClick={closeDrawer}>
-            <Text size={isMobile ? "xl" : "1.25rem"}>Quiz</Text>
-          </Anchor>
-        </Indicator>
-      )}
-      <Anchor component={Link} to={tL("/scoreboard")} onClick={closeDrawer}>
-        <Text size={isMobile ? "xl" : "1.25rem"}>Scoreboard</Text>
-      </Anchor>
+  const links = (
+    <>
+      <Indicator
+        disabled={!hasQuiz || isSubmitted}
+        size={10}
+        color="red"
+        processing
+      >
+        <NavLink className={classes.link} to={tL("/")} end onClick={closeDrawer}>
+          Quiz
+        </NavLink>
+      </Indicator>
+      <NavLink className={classes.link} to={tL("/scoreboard")} onClick={closeDrawer}>
+        Scoreboard
+      </NavLink>
       {userRole === "ADMIN" && (
-        <Anchor component={Link} to={tL("/admin")} onClick={closeDrawer}>
-          <Text size={isMobile ? "xl" : "1.25rem"}>Admin</Text>
-        </Anchor>
+        <NavLink className={classes.link} to={tL("/admin")} onClick={closeDrawer}>
+          Admin
+        </NavLink>
       )}
-      <Anchor
+      <UnstyledButton
+        className={classes.link}
         onClick={() => {
           closeDrawer();
           handleLogout();
         }}
       >
-        <Text size={isMobile ? "xl" : "1.25rem"}>Log uit</Text>
-      </Anchor>
-    </Flex>
+        Log uit
+      </UnstyledButton>
+    </>
   );
 
   return (
-    <AppShellHeader h="10vh" pl="2.5rem" pr="2.5rem">
-      <Flex align="center" justify="space-between" h="100%">
-        <Box>
-          <Link to={tL("/")}>
-            <AppIcon />
-          </Link>
-        </Box>
-
-        {isMobile ? (
-          <>
-            <Burger
-              opened={drawerOpened}
-              onClick={drawerOpened ? closeDrawer : openDrawer}
-            />
-            <Drawer
-              opened={drawerOpened}
-              onClose={closeDrawer}
-              size="100%"
-              padding="md"
-            >
-              <Box mt="2rem">
-                <MenuLinks />
-              </Box>
-            </Drawer>
-          </>
-        ) : (
-          <MenuLinks />
-        )}
-      </Flex>
+    <AppShellHeader className={classes.header}>
+      <Link to={tL("/")} className={classes.brand}>
+        <img src={logo} alt="De Mol" className={classes.logo} />
+      </Link>
+      <nav className={classes.inline}>{links}</nav>
+      <Burger
+        className={classes.burger}
+        aria-label="Menu"
+        opened={drawerOpened}
+        onClick={() => setDrawerOpened((open) => !open)}
+      />
+      <Drawer
+        opened={drawerOpened}
+        onClose={closeDrawer}
+        size="100%"
+        closeButtonProps={{ "aria-label": "Menu sluiten" }}
+      >
+        <nav className={classes.stacked}>{links}</nav>
+      </Drawer>
     </AppShellHeader>
   );
 };

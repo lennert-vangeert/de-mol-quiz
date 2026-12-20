@@ -15,7 +15,7 @@ test("closing the quiz blocks players live, not admins", async ({
   await admin.getByRole("button", { name: "Opslaan" }).first().click();
 
   await expect(page.getByText(closedTitle)).toBeVisible();
-  await expect(admin.getByText("Bestaande quizzen")).toBeVisible();
+  await expect(admin.getByRole("tab", { name: "Instellingen" })).toBeVisible();
 
   await db.doc("config/current").update({ isClosed: false });
   await expect(page.getByText("De Mol Quiz - Week 1")).toBeVisible();

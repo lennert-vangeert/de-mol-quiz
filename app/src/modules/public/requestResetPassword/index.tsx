@@ -1,23 +1,17 @@
 import Head from "@global/head";
+import Screen from "@common/screen";
 import {
   Button,
-  Center,
-  Group,
-  Paper,
+  Stack,
   Text,
   TextInput,
-  Title,
-  useMantineTheme,
 } from "@mantine/core";
 import * as React from "react";
-import { useMediaQuery } from "@mantine/hooks";
 import { useForm } from "@mantine/form";
 import { requestPasswordReset } from "@global/firebase/auth";
 import { logger } from "@global/utils/logger";
 
 const RequestResetPasswordPage = () => {
-  const theme = useMantineTheme();
-  const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
 
   const [generalError, setGeneralError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
@@ -55,27 +49,14 @@ const RequestResetPasswordPage = () => {
         SEODisabled
         description="Reset je wachtwoord"
       />
-      <Center h="100dvh">
-        <Paper
-          shadow="xl"
-          withBorder={!isMobile}
-          miw="18rem"
-          px="1.5rem"
-          py="1rem"
-        >
-          <Title ta="center" mb="0.5rem" order={4}>
-            De mol quiz
-          </Title>
-          <Title mb="0.5rem" order={5}>
-            Wachtwoord reset
-          </Title>
+      <Screen title="Wachtwoord reset">
           {generalError && (
             <Text c="red" size="sm" mb="1.5rem">
               {generalError}
             </Text>
           )}
           {success ? (
-            <Text c="green" size="sm" mb="1.5rem">
+            <Text c="mol" size="sm" mb="1.5rem">
               Je zou een mail moeten ontvangen met een link om je wachtwoord
               opnieuw in te stellen.
             </Text>
@@ -89,15 +70,14 @@ const RequestResetPasswordPage = () => {
                 {...form.getInputProps("email")}
               />
 
-              <Group justify="flex-end" mt="md">
-                <Button type="submit" loading={loading}>
+              <Stack mt="lg" gap="md" align="center">
+                <Button type="submit" loading={loading} fullWidth size="md">
                   Reset wachtwoord
                 </Button>
-              </Group>
+              </Stack>
             </form>
           )}
-        </Paper>
-      </Center>
+      </Screen>
     </>
   );
 };

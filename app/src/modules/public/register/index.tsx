@@ -1,14 +1,10 @@
 import {
   Anchor,
   Button,
-  Center,
-  Group,
-  Paper,
+  Stack,
   PasswordInput,
   Text,
   TextInput,
-  Title,
-  useMantineTheme,
 } from "@mantine/core";
 import * as React from "react";
 import { useForm } from "@mantine/form";
@@ -17,14 +13,12 @@ import { useAuth } from "@global/firebase/useAuth";
 import { FirebaseError } from "firebase/app";
 import { Link, Navigate } from "react-router-dom";
 import { useTranslate } from "@global/localization";
-import { useMediaQuery } from "@mantine/hooks";
 import Head from "@global/head";
+import Screen from "@common/screen";
 import { logger } from "@global/utils/logger";
 
 const RegisterPage = () => {
   const { tL } = useTranslate();
-  const theme = useMantineTheme();
-  const isMobile = useMediaQuery(`(max-width: ${theme.breakpoints.sm})`);
   const [generalError, setGeneralError] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
@@ -80,20 +74,7 @@ const RegisterPage = () => {
   return (
     <>
       <Head title="Registreren" description="Registreer" />
-      <Center h="100dvh">
-        <Paper
-          shadow="xl"
-          withBorder={!isMobile}
-          miw="18rem"
-          px="1.5rem"
-          py="1rem"
-        >
-          <Title ta="center" mb="0.5rem" order={4}>
-            De mol quiz
-          </Title>
-          <Title mb="0.75rem" order={5}>
-            Registreren
-          </Title>
+      <Screen title="Registreren">
 
           {generalError && (
             <Text c="red" size="sm" mb="1rem">
@@ -129,17 +110,16 @@ const RegisterPage = () => {
               {...form.getInputProps("confirmPassword")}
             />
 
-            <Group mt="md">
+            <Stack mt="lg" gap="md" align="center">
+              <Button type="submit" loading={loading} fullWidth size="md">
+                Registreren
+              </Button>
               <Anchor component={Link} to={tL("/login")} size="sm">
                 Heb je al een account? Log in
               </Anchor>
-              <Button type="submit" loading={loading}>
-                Registreren
-              </Button>
-            </Group>
+            </Stack>
           </form>
-        </Paper>
-      </Center>
+      </Screen>
     </>
   );
 };

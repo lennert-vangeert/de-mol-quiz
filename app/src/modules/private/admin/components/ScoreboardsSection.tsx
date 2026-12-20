@@ -1,13 +1,6 @@
 import { Paper, SimpleGrid, Table, Text, Title } from "@mantine/core";
 import type { ScoreEntry } from "@data/scores";
 
-const getMedal = (rank: number): string | number => {
-  if (rank === 1) return "🥇";
-  if (rank === 2) return "🥈";
-  if (rank === 3) return "🥉";
-  return rank;
-};
-
 type ScoreTableProps = {
   title: string;
   entries: ScoreEntry[];
@@ -43,7 +36,9 @@ const ScoreTable = ({ title, entries }: ScoreTableProps) => {
               }
               return (
                 <Table.Tr key={entry.id}>
-                  <Table.Td>{getMedal(currentRank)}</Table.Td>
+                  <Table.Td c="mol" fw={700}>
+                      {currentRank}
+                    </Table.Td>
                   <Table.Td>{entry.name}</Table.Td>
                   <Table.Td>{entry.score}</Table.Td>
                 </Table.Tr>

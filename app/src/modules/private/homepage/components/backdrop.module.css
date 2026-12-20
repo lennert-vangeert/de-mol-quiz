@@ -1,0 +1,106 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--mol-teal);
+}
+
+/* Darkest behind the question and answers. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 40%,
+    rgb(11 20 22 / 45%),
+    rgb(11 20 22 / 0%)
+  );
+}
+
+.print {
+  position: absolute;
+  right: -45vmin;
+  bottom: -40vmin;
+  width: 140vmin;
+  height: 140vmin;
+  transition: transform 700ms ease-in-out;
+}
+
+.base,
+.locked,
+.pulse {
+  position: absolute;
+  inset: 0;
+}
+
+.locked svg,
+.pulse svg {
+  display: block;
+}
+
+.base {
+  opacity: 0.07;
+}
+
+.locked {
+  opacity: 0.16;
+}
+
+.pulse {
+  opacity: 0;
+  animation: pulse 600ms ease-out;
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: scan 7s linear infinite;
+}
+
+.scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6rem;
+  background: linear-gradient(
+    rgb(63 169 166 / 0%),
+    rgb(63 169 166 / 9%),
+    rgb(63 169 166 / 0%)
+  );
+}
+
+@keyframes scan {
+  0% {
+    opacity: 1;
+    transform: translateY(-6rem);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  30% {
+    opacity: 0.09;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    transition: none;
+    transform: rotate(-12deg) !important;
+  }
+
+  .pulse,
+  .scan {
+    display: none;
+  }
+}

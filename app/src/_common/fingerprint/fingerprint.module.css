@@ -1,0 +1,47 @@
+.loader {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  color: var(--mol-teal);
+}
+
+.once path,
+.loop path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.once path {
+  animation: draw 500ms ease-out forwards;
+}
+
+.loop path {
+  animation: trace 1.8s ease-in-out infinite;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  65% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .once path,
+  .loop path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

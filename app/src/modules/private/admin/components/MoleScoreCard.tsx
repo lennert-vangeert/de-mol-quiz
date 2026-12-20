@@ -57,7 +57,7 @@ const MoleScoreCard = ({ contestants, onApplied }: Props) => {
       <Select maw="20rem" data={dataForSelect} value={mole} onChange={(value) => { setMole(value); setMoleCalculationOutput(undefined) }} />
     </Box>
 
-    {molCalculationOutput != null && <Table>
+    {molCalculationOutput != null && <Table.ScrollContainer minWidth={320}><Table>
       <Table.Thead>
         <Table.Tr>
           <Table.Th>Naam</Table.Th>
@@ -74,7 +74,7 @@ const MoleScoreCard = ({ contestants, onApplied }: Props) => {
           </Table.Tr>
         ))}
       </Table.Tbody>
-    </Table>}
+    </Table></Table.ScrollContainer>}
     {message && <Text mb="sm">{message}</Text>}
     <Group justify="flex-end">
       <Button onClick={handleCalculation}>Berekenen</Button>

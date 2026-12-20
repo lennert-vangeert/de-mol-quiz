@@ -75,6 +75,7 @@ export const newSession = async (browser: Browser, email: string) => {
 export const submitQuiz = async (page: Page, money = "Jens") => {
   const options = ["Sarah", "Jens", "Fatima", "Lucas"];
   await page.locator('[id="q-mole-opt-0"]').check();
+  await page.getByRole("button", { name: "Volgende" }).click();
   await page.locator(`[id="q-money-opt-${options.indexOf(money)}"]`).check();
   await page.getByRole("button", { name: "Doorsturen" }).click();
   await expect(page.getByText("De antwoorden zijn opgeslagen.")).toBeVisible();

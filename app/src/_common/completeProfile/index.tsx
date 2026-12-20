@@ -1,7 +1,8 @@
-import { Button, Center, Paper, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Stack, Text, TextInput } from "@mantine/core";
 import * as React from "react";
 import type { User } from "firebase/auth";
 import { createProfile } from "@services/users";
+import Screen from "@common/screen";
 
 /** Shown when registration stopped between creating the account and profile. */
 const CompleteProfile = ({ user }: { user: User }) => {
@@ -18,8 +19,7 @@ const CompleteProfile = ({ user }: { user: User }) => {
   };
 
   return (
-    <Center mih="80vh" p="2rem">
-      <Paper withBorder p="xl" maw="32rem">
+    <Screen title="Profiel" compact>
         <form onSubmit={handleSubmit}>
           <Stack>
             <Text>Vul je naam in om je profiel af te werken.</Text>
@@ -34,8 +34,7 @@ const CompleteProfile = ({ user }: { user: User }) => {
             </Button>
           </Stack>
         </form>
-      </Paper>
-    </Center>
+    </Screen>
   );
 };
 

@@ -1,4 +1,6 @@
-import { Box, Center, Divider, Loader, Text, Title } from "@mantine/core";
+import { Alert, Box, Tabs, Title } from "@mantine/core";
+import { FingerprintLoader } from "@common/fingerprint";
+import classes from "./admin.module.css";
 import { useCallback, useState, useEffect } from "react";
 import { getAllQuizzes } from "@services/quizzes";
 import { getUserScores } from "@services/scores";
@@ -53,13 +55,7 @@ const AdminPage = () => {
     fetchData();
   }, [fetchData]);
 
-  if (loading) {
-    return (
-      <Center mih="80vh">
-        <Loader />
-      </Center>
-    );
-  }
+  if (loading) return <FingerprintLoader />;
 
   const handleQuizCreated = (quiz: EditableQuiz) => {
     setQuizzes((prev) => [quiz, ...prev]);
@@ -80,55 +76,76 @@ const AdminPage = () => {
     .map((u) => ({ ...u, score: u.score ?? 0 }));
 
   return (
-    <Box p="2rem" maw="60rem" mx="auto">
-      <Title order={2} mb="xl">
+    <Box py="lg" maw="56rem" mx="auto">
+      <Title order={1} mb="md">
         Admin
       </Title>
 
       {error && (
-        <Text c="red" mb="md">
+        <Alert color="red" mb="md">
           {error}
-        </Text>
+        </Alert>
       )}
 
-      <ConfigCard
-        initialWeek={currentWeek}
-        initialSeason={season}
-        initialShowWinner={showWinner}
-        initialClosed={isClosed}
-        onSaved={fetchData}
-        onError={setError}
-      />
+      {/* Panels stay mounted, so a half-written quiz survives switching tabs. */}
+      <Tabs defaultValue="settings" classNames={{ list: classes.tabs }}>
+        <Tabs.List mb="lg">
+          <Tabs.Tab value="settings">Instellingen</Tabs.Tab>
+          <Tabs.Tab value="scores">Scores</Tabs.Tab>
+          <Tabs.Tab value="contestants">Deelnemers</Tabs.Tab>
+          <Tabs.Tab value="quizzes">Quizzen</Tabs.Tab>
+          <Tabs.Tab value="mole">De Mol</Tabs.Tab>
+        </Tabs.List>
 
-      <ScoreboardsSection entries={scoreBoard} />
+        <Tabs.Panel value="settings">
+          <ConfigCard
+            initialWeek={currentWeek}
+            initialSeason={season}
+            initialShowWinner={showWinner}
+            initialClosed={isClosed}
+            onSaved={fetchData}
+            onError={setError}
+          />
+        </Tabs.Panel>
 
-      <ScoresCard users={userScores} onChanged={fetchData} onError={setError} />
+        <Tabs.Panel value="scores">
+          <ScoreboardsSection entries={scoreBoard} />
+          <ScoresCard
+            users={userScores}
+            onChanged={fetchData}
+            onError={setError}
+          />
+        </Tabs.Panel>
 
-      <ContestantsCard
-        contestants={contestants}
-        onChange={setContestants}
-        onError={setError}
-      />
+        <Tabs.Panel value="contestants">
+          <ContestantsCard
+            contestants={contestants}
+            onChange={setContestants}
+            onError={setError}
+          />
+        </Tabs.Panel>
 
-      <Divider mb="xl" />
+        <Tabs.Panel value="quizzes">
+          <QuizList
+            quizzes={quizzes}
+            onEdit={setEditingQuiz}
+            onDeleted={handleQuizDeleted}
+            onError={setError}
+          />
+          <QuizForm
+            editingQuiz={editingQuiz}
+            contestants={contestants}
+            onCreated={handleQuizCreated}
+            onUpdated={handleQuizUpdated}
+            onCancel={() => setEditingQuiz(null)}
+            onError={setError}
+          />
+        </Tabs.Panel>
 
-      <QuizList
-        quizzes={quizzes}
-        onEdit={setEditingQuiz}
-        onDeleted={handleQuizDeleted}
-        onError={setError}
-      />
-
-      <QuizForm
-        editingQuiz={editingQuiz}
-        contestants={contestants}
-        onCreated={handleQuizCreated}
-        onUpdated={handleQuizUpdated}
-        onCancel={() => setEditingQuiz(null)}
-        onError={setError}
-      />
-
-      <MoleScoreCard contestants={contestants} onApplied={fetchData} />
+        <Tabs.Panel value="mole">
+          <MoleScoreCard contestants={contestants} onApplied={fetchData} />
+        </Tabs.Panel>
+      </Tabs>
     </Box>
   );
 };

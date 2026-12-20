@@ -1,10 +1,9 @@
 .layout {
-  margin-top: 10vh;
-  min-height: calc(100dvh - 10vh);
   display: flex;
   flex-direction: column;
 }
 
 .main {
   flex: 1;
+  padding: 0 clamp(1rem, 4vw, 3rem);
 }

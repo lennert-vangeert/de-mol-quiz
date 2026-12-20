@@ -1,11 +1,5 @@
-import { Center } from "@mantine/core";
+import Screen from "@common/screen";
 
-const ErrorPage = () => {
-  return (
-    <Center h="100dvh">
-      <h1>Oops something went wrong</h1>
-    </Center>
-  );
-};
+const ErrorPage = () => <Screen title="Oops something went wrong" />;
 
 export default ErrorPage;

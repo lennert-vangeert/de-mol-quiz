@@ -1,0 +1,51 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 1.5rem;
+  border: 0;
+  cursor: pointer;
+  color: var(--mol-teal);
+  background: #000;
+  font-family: var(--mol-display);
+  text-align: center;
+}
+
+.overlay[data-phase="green"] {
+  background: var(--mol-green);
+  color: #04160b;
+  animation: flood 450ms ease-out;
+}
+
+.name {
+  font-size: clamp(3rem, 14vw, 8rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fff;
+  overflow-wrap: anywhere;
+  animation: type 900ms steps(18) both;
+}
+
+.message {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 11vw, 5rem);
+  line-height: 1.05;
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes flood {
+  from {
+    opacity: 0;
+  }
+}

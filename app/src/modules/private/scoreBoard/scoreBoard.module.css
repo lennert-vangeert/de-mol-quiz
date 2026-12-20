@@ -1,0 +1,42 @@
+.page {
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 2rem;
+}
+
+.table td {
+  font-size: 1.0625rem;
+}
+
+.table .rank {
+  width: 3.5rem;
+  font-family: var(--mol-display);
+  font-size: 1.5rem;
+  color: var(--mol-muted);
+}
+
+.table .score {
+  width: 4rem;
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tr[data-rank="1"] .rank,
+.table tr[data-rank="2"] .rank,
+.table tr[data-rank="3"] .rank {
+  color: var(--mol-teal);
+}
+
+.table tr[data-rank="1"] .rank {
+  font-size: 2.75rem;
+}
+
+.table tr[data-rank="1"] .name {
+  font-family: var(--mol-display);
+  font-size: 1.75rem;
+}
+
+.table tr[data-rank="2"] .rank {
+  font-size: 2.25rem;
+}

@@ -1,3 +1,18 @@
+:root {
+    --mol-ink: #0b1416;
+    --mol-surface: #132225;
+    --mol-line: #24393d;
+    --mol-teal: #3fa9a6;
+    --mol-silver: #d7dee0;
+    --mol-muted: #8a9a9d;
+    --mol-green: #16c25a;
+    --mol-red: #e5484d;
+    --mol-warm: #ffc56b;
+    --mol-display: "Bebas Neue", "Inter Variable", sans-serif;
+    --mol-header: 4rem;
+    color-scheme: dark;
+}
+
 html,
 body,
 #root {
@@ -6,4 +21,14 @@ body,
 
 body {
     margin: 0;
+    background: var(--mol-ink);
+}
+
+/* Bebas Neue is caps only and hard to read small, so only large headings use it. */
+h4.mantine-Title-root,
+h5.mantine-Title-root,
+h6.mantine-Title-root {
+    font-family: "Inter Variable", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
 }

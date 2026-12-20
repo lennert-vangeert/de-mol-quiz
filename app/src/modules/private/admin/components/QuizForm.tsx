@@ -14,7 +14,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createQuiz, updateQuiz } from "@services/quizzes";
 import type { Contestant } from "@data/contestants";
 import type { EditableQuiz, QuizInput } from "@data/quizzes";
@@ -44,13 +44,14 @@ const QuizForm = ({
   const [week, setWeek] = useState<number>(1);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
   const [saving, setSaving] = useState(false);
+  const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (editingQuiz) {
       const form = quizToForm(editingQuiz);
       setWeek(form.week);
       setQuestions(form.questions);
-      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+      formRef.current?.scrollIntoView({ behavior: "smooth" });
     } else {
       setWeek(1);
       setQuestions([emptyQuestion()]);
@@ -162,7 +163,7 @@ const QuizForm = ({
   };
 
   return (
-    <Paper withBorder p="md">
+    <Paper withBorder p="md" ref={formRef} style={{ scrollMarginTop: "5rem" }}>
       <Title order={4} mb="md">
         {editingQuiz ? `Quiz bewerken — Week ${week}` : "Nieuwe quiz"}
       </Title>

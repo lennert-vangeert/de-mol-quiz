@@ -1,0 +1,10 @@
+/* One swipeable row on phones instead of wrapping. */
+.tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tabs button {
+  flex: none;
+}
